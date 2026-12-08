@@ -89,6 +89,15 @@ host.plugin("sombre")?.appliesTheme;          // plugin chargé, champs propres 
 L'application fournit l'enregistrement, et peut remplacer les textes (`text`) et le style : variables CSS
 `--oph-*` et classes `oph-*`. Le composant n'importe rien de Node : il tourne dans le navigateur.
 
+Ses propres boutons (par exemple « Utiliser ma position actuelle ») se posent sur la ligne
+d'Enregistrer, à gauche, par le snippet `actions` :
+
+```svelte
+<SettingsForm {fields} {values} lang="fr" onSave={save}>
+  {#snippet actions()}<button type="button" onclick={locate}>Utiliser ma position actuelle</button>{/snippet}
+</SettingsForm>
+```
+
 ## Versions
 
 Chaque application fige la version qu'elle utilise (étiquette git). Une évolution voulue par l'une ne

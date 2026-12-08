@@ -9,6 +9,7 @@
   // N'importe que des modules sans dépendance Node : ce composant tourne dans le navigateur.
   import { SETTING_KIND, TEXT_FORMAT, IMAGE_TYPES, IMAGE_MAX_CHARS, fieldShown, ICON_MIN_PX, type LocalizedText, type SettingField, type SettingValue } from '../dist/contract.js';
   import { SETTINGS_FORM_TEXT, type SettingsFormText } from '../dist/form-text.js';
+  import type { Snippet } from 'svelte';
 
   interface Props {
     fields: readonly SettingField[];
@@ -19,8 +20,10 @@
     onChange?: (values: Record<string, SettingValue>) => void;
     /** préfixe des identifiants HTML, si plusieurs formulaires cohabitent */
     idPrefix?: string;
+    /** boutons de l'application sur la ligne d'Enregistrer, a gauche (ex. « Utiliser ma position actuelle ») */
+    actions?: Snippet;
   }
-  const { fields, values, lang, text, onSave, onChange, idPrefix = 'oph' }: Props = $props();
+  const { fields, values, lang, text, onSave, onChange, idPrefix = 'oph', actions }: Props = $props();
   const s = $derived(text ?? SETTINGS_FORM_TEXT[lang]);
 
   const STATUS = { idle: 'idle', pending: 'pending', ok: 'ok', err: 'err' } as const;
@@ -168,6 +171,7 @@
     {/if}
   {/each}
   <div class="oph-actions">
+    {#if actions}<div class="oph-extra">{@render actions()}</div>{/if}
     <span class="oph-status" role="status">{status === STATUS.ok ? s.saved : status === STATUS.err ? s.saveError : status === STATUS.pending ? s.saving : ''}</span>
     <button type="submit" class="oph-submit" disabled={status === STATUS.pending}>{s.save}</button>
   </div>
@@ -189,6 +193,8 @@
   .oph-preview { max-height: 64px; }
   .oph-square { width: 64px; height: 64px; object-fit: contain; }
   .oph-actions { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+  /* les boutons de l'application partent a gauche, Enregistrer reste a droite */
+  .oph-extra { margin-right: auto; display: flex; gap: 10px; }
   .oph-btn, .oph-submit { min-height: 44px; cursor: pointer; }
   input:not([type="checkbox"]), select, textarea { min-height: 44px; padding: 8px 10px; border-radius: var(--oph-radius, 10px); border: 1px solid var(--oph-border, #cfd4dc); background: var(--oph-input, #fff); color: inherit; font: inherit; }
 </style>
