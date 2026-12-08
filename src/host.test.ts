@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SETTING_KIND, type Plugin } from "./contract.js";
+import { SETTING_KIND, fieldShown, type Plugin } from "./contract.js";
 import { createPluginHost, asIcon } from "./host.js";
 import { enabledIn, withPluginOff, withPluginOn } from "./enabled.js";
 
@@ -147,4 +147,12 @@ test("peek lit une déclaration sans enregistrer le plugin", async () => {
   assert.equal(await host.peek("menteur"), null, "un module qui ment sur son identifiant est refusé");
   assert.equal(await host.peek("../evasion"), null);
   assert.equal(await host.categoryOf("dormant"), "app");
+});
+
+test("un champ sous une case ne se montre que si la case est cochee", () => {
+  assert.equal(fieldShown({}, {}), true, "sans case : toujours");
+  assert.equal(fieldShown({ under: "glare" }, { glare: true }), true);
+  assert.equal(fieldShown({ under: "glare" }, { glare: false }), false);
+  assert.equal(fieldShown({ under: "glare" }, {}), false, "case absente : non cochee");
+  assert.equal(fieldShown({ under: "glare" }, { glare: "true" }), false, "seul le vrai booleen coche");
 });

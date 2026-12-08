@@ -27,6 +27,9 @@ export type TextFormat = (typeof TEXT_FORMAT)[keyof typeof TEXT_FORMAT];
 
 export type SettingOption = { value: string; label: LocalizedText };
 type FieldBase = { key: string; label: LocalizedText; hint?: LocalizedText; under?: string };   // under : case dont il dépend
+/** Un champ « sous » une case ne se montre que si la case est cochée (sa valeur est gardée et enregistrée telle
+ *  quelle) : un formulaire n'affiche que ce qui sert. Une seule règle, pour tous les formulaires de réglages. */
+export const fieldShown = (f: { under?: string }, form: Readonly<Record<string, unknown>>): boolean => !f.under || form[f.under] === true;
 export type SettingField =
   | (FieldBase & { kind: typeof SETTING_KIND.toggle })
   | (FieldBase & { kind: typeof SETTING_KIND.number; min: number; max: number })

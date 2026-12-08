@@ -7,7 +7,7 @@
   // des variables CSS --oph-* et des classes oph-*, que l'application redéfinit à sa charte.
   //
   // N'importe que des modules sans dépendance Node : ce composant tourne dans le navigateur.
-  import { SETTING_KIND, TEXT_FORMAT, IMAGE_TYPES, IMAGE_MAX_CHARS, ICON_MIN_PX, type LocalizedText, type SettingField, type SettingValue } from '../dist/contract.js';
+  import { SETTING_KIND, TEXT_FORMAT, IMAGE_TYPES, IMAGE_MAX_CHARS, fieldShown, ICON_MIN_PX, type LocalizedText, type SettingField, type SettingValue } from '../dist/contract.js';
   import { SETTINGS_FORM_TEXT, type SettingsFormText } from '../dist/form-text.js';
 
   interface Props {
@@ -36,8 +36,8 @@
   let jsonError = $state<Record<string, boolean>>({});
   const id = (f: SettingField): string => `${idPrefix}-${f.key}`;
 
-  // un champ « sous » une case n'est actif que si la case est cochée
-  const blocked = (f: SettingField): boolean => !!f.under && form[f.under] !== true;
+  // un champ « sous » une case ne se montre que si la case est cochée (fieldShown) ; caché, il garde sa valeur
+  const blocked = (f: SettingField): boolean => !fieldShown(f, form);
 
   $effect(() => { if (onChange) onChange(JSON.parse(JSON.stringify(form)) as Record<string, SettingValue>); });
 
@@ -112,6 +112,7 @@
 
 <form class="oph-form" onsubmit={save}>
   {#each fields as f (f.key)}
+    {#if fieldShown(f, form)}
     <div class={['oph-field', { 'oph-under': !!f.under }]}>
       {#if f.kind === SETTING_KIND.toggle}
         <label class="oph-check"><input type="checkbox" id={id(f)} disabled={blocked(f)}
@@ -164,6 +165,7 @@
       {/if}
       {#if f.hint}<span class="oph-hint">{f.hint[lang]}</span>{/if}
     </div>
+    {/if}
   {/each}
   <div class="oph-actions">
     <span class="oph-status" role="status">{status === STATUS.ok ? s.saved : status === STATUS.err ? s.saveError : status === STATUS.pending ? s.saving : ''}</span>
